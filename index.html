@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор зарплаты рабочих | Овертайм, налоги, страховка (Таджикистан)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #eef2f7;
+            padding: 30px 20px;
+        }
+        .main-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+        .card {
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .card-header {
+            background: #1e3a4d;
+            color: white;
+            padding: 18px 28px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .card-body {
+            padding: 24px 28px;
+        }
+        .grid-2col {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            font-weight: 700;
+            color: #1e4663;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #cfdfed;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            background: white;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2c7da0;
+        }
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        button {
+            background: #2c7da0;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s linear;
+            font-size: 0.9rem;
+        }
+        button:active { transform: translateY(1px); background: #1f5e7a; }
+        .btn-secondary { background: #5a6e7c; }
+        .btn-warning { background: #d97706; }
+        .btn-success { background: #2b6e4f; }
+        .calc-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fefcf5;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        .calc-table th {
+            background: #2c5a6e;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .calc-table td {
+            border-bottom: 1px solid #ddd8c8;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .total-row {
+            background: #fff0cc;
+            font-weight: 800;
+        }
+        .rate-block {
+            background: #f0f5fa;
+            padding: 16px 20px;
+            border-radius: 28px;
+            margin-bottom: 20px;
+        }
+        .result-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .result-card {
+            background: #eef3fc;
+            border-radius: 28px;
+            padding: 16px 24px;
+            flex: 1;
+            text-align: center;
+            border-left: 5px solid #f39c12;
+        }
+        .result-card .big-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e4663;
+        }
+        hr {
+            margin: 16px 0;
+            border-color: #e2e8f0;
+        }
+        .inline-note {
+            font-size: 0.75rem;
+            color: #5a6e7c;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none !important; }
+            .card { break-inside: avoid; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <!-- КАРТОЧКА РАСЧЁТА ЗАРПЛАТЫ РАБОЧЕГО -->
+    <div class="card">
+        <div class="card-header">
+            <span>⏱️ КАЛЬКУЛЯТОР ОВЕРТАЙМА И ЗАРПЛАТЫ (Сомони)</span>
+            <span class="no-print">📄 *На основе 55ч 30мин vs 48ч</span>
+        </div>
+        <div class="card-body">
+            <div class="rate-block">
+                <div class="grid-2col">
+                    <div class="form-group">
+                        <label>⭐ Обычная ставка (1 час)</label>
+                        <input type="number" id="normalRate" value="12.21" step="0.01">
+                        <div class="inline-note">сомони / час (базовая)</div>
+                    </div>
+                    <div class="form-group">
+                        <label>⚡ Овертайм ставка (выше 48ч)</label>
+                        <input type="number" id="overtimeRate" value="15.26" step="0.01">
+                        <div class="inline-note">сомони / час (за часы сверх 48ч)</div>
+                    </div>
+                    <div class="form-group">
+                        <label>📊 Норматив без переработки (часов)</label>
+                        <input type="number" id="baseHours" value="48" step="1">
+                        <div class="inline-note">часов в неделю (база)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-2col">
+                <div class="form-group">
+                    <label>🧑‍🏭 Фактически отработано (часы)</label>
+                    <input type="number" id="actualHours" value="55.5" step="0.1">
+                    <div class="inline-note">например 55.5 (55ч 30мин)</div>
+                </div>
+                <div class="form-group">
+                    <label>📉 Налог на доход (%)</label>
+                    <input type="number" id="taxPercent" value="20" step="1">
+                </div>
+                <div class="form-group">
+                    <label>🛡️ Страховой взнос (%)</label>
+                    <input type="number" id="insurancePercent" value="8" step="1">
+                </div>
+            </div>
+            <div class="grid-2col">
+                <div class="form-group">
+                    <label>💰 Минимальная необлагаемая сумма (сомони)</label>
+                    <input type="number" id="minTaxFree" value="241.73" step="0.01">
+                    <div class="inline-note">налог/страховка только с разницы выше этой суммы</div>
+                </div>
+                <div class="form-group">
+                    <label>🧾 Доп. корректировка (фикс, сомони)</label>
+                    <input type="number" id="extraAdjust" value="0" step="1">
+                    <div class="inline-note">добавить/вычесть вручную</div>
+                </div>
+            </div>
+            <div class="btn-group no-print">
+                <button id="calcBtn">🧮 ПЕРЕСЧИТАТЬ ЗАРПЛАТУ</button>
+                <button id="resetDefaultBtn" class="btn-secondary">⟳ Сброс к примеру (55.5ч / 48ч)</button>
+                <button id="printBtn" class="btn-success">🖨️ РАСПЕЧАТАТЬ ОТЧЁТ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТАБЛИЦА ВЫЧИСЛЕНИЙ В ОБЯЗАТЕЛЬНОЙ ФОРМЕ (включая разницу часов, суммы, налоги) -->
+    <div class="card">
+        <div class="card-header">📋 ПОДРОБНЫЙ РАСЧЁТ (обязательная форма)</div>
+        <div class="card-body">
+            <table class="calc-table" id="detailTable">
+                <thead>
+                    <tr><th>Параметр</th><th>Формула / пояснение</th><th>Результат (сомони)</th></tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="3">Нажмите «Пересчитать»</td></tr>
+                </tbody>
+            </table>
+            
+            <div class="result-summary" id="finalResultBlock">
+                <!-- динамические итоги -->
+            </div>
+            <div class="inline-note" style="margin-top:12px;">
+                ⚡ Примечание: Разница часов = Факт - База (55.5 - 48 = 7.5ч → отображается 7.50). Налог & страховка начисляются только на сумму превышения (сверх минимальной необлагаемой базы).
+            </div>
+        </div>
+    </div>
+    
+    <!-- Карточка для изменения данных рабочих (доп. функция: редактирование имени рабочего и периода) -->
+    <div class="card no-print">
+        <div class="card-header">✏️ ИЗМЕНЕНИЕ ДАННЫХ РАБОЧЕГО / ПЕРИОДА</div>
+        <div class="card-body">
+            <div class="grid-2col">
+                <div class="form-group"><label>👷 ФИО рабочего</label><input type="text" id="workerName" value="Рахимов С. М." placeholder="Фамилия Имя"></div>
+                <div class="form-group"><label>📅 Период / Неделя</label><input type="text" id="weekPeriod" value="15-21 апреля 2026" placeholder="неделя"></div>
+                <div class="form-group"><label>📝 Примечание (овертайм)</label><input type="text" id="commentNote" value="Переработка сверх 48 часов"></div>
+            </div>
+            <div class="btn-group">
+                <button id="updateWorkerBtn">💾 Обновить данные рабочего</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Функция форматирования сомони
+    function formatSomoni(value) {
+        if(isNaN(value)) return "0.00 сом.";
+        let rounded = Math.round(value * 100) / 100;
+        return rounded.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " сом.";
+    }
+
+    // Преобразование часов (десятичные) в формат "X час Y мин" и разницу в виде 7,50 (7ч 30мин -> 7,50)
+    function formatHoursDifference(decimalHours) {
+        if(isNaN(decimalHours)) return "0";
+        let hours = Math.floor(Math.abs(decimalHours));
+        let minutes = Math.round((Math.abs(decimalHours) - hours) * 60);
+        if(minutes === 60) { hours += 1; minutes = 0; }
+        // формат как 7,50 (часы, минуты через запятую без пробела)
+        let minuteStr = minutes < 10 ? "0" + minutes : minutes;
+        let sign = decimalHours < 0 ? "-" : "";
+        return sign + hours + "," + minuteStr;
+    }
+
+    // Главная функция расчёта (строго по схеме)
+    function calculateSalary() {
+        // получаем параметры
+        let normalRate = parseFloat(document.getElementById("normalRate").value);
+        let overtimeRate = parseFloat(document.getElementById("overtimeRate").value);
+        let baseHours = parseFloat(document.getElementById("baseHours").value);
+        let actualHours = parseFloat(document.getElementById("actualHours").value);
+        let taxPercent = parseFloat(document.getElementById("taxPercent").value);
+        let insurancePercent = parseFloat(document.getElementById("insurancePercent").value);
+        let minTaxFree = parseFloat(document.getElementById("minTaxFree").value);
+        let extraAdjust = parseFloat(document.getElementById("extraAdjust").value);
+        
+        if(isNaN(normalRate) || normalRate <= 0) normalRate = 12.21;
+        if(isNaN(overtimeRate) || overtimeRate <= 0) overtimeRate = 15.26;
+        if(isNaN(baseHours) || baseHours < 0) baseHours = 48;
+        if(isNaN(actualHours) || actualHours < 0) actualHours = 55.5;
+        if(isNaN(taxPercent)) taxPercent = 20;
+        if(isNaN(insurancePercent)) insurancePercent = 8;
+        if(isNaN(minTaxFree) || minTaxFree < 0) minTaxFree = 241.73;
+        if(isNaN(extraAdjust)) extraAdjust = 0;
+        
+        // 1. Разница часов (факт - база) 55.5 - 48 = 7.5 часа
+        let diffHours = actualHours - baseHours;  // может быть отрицательным, если меньше нормы
+        let diffHoursPositive = Math.max(0, diffHours);
+        
+        // 2. Сумма за обычные 48 часов (если отработано >=48, то 48 часов по базовой ставке, иначе все часы по базовой)
+        let hoursAtNormal = Math.min(actualHours, baseHours);
+        let baseSalary = hoursAtNormal * normalRate;   // 48 * 12.21 = 586.08
+            
+        // 3. Овертайм часы (только если отработано больше baseHours)
+        let overtimeHours = Math.max(0, actualHours - baseHours);
+        let overtimeSalary = overtimeHours * overtimeRate;  // 7.5 * 15.26 = 114.45
+        
+        // 4. Общая начисленная сумма (базовая + овертайм)
+        let totalGross = baseSalary + overtimeSalary;  // 586.08 + 114.45 = 700.53
+        
+        // 5. Сумма превышения над минимальной необлагаемой базой ( minTaxFree = 241.73 )
+        // По логике: налог и страховка берутся с разницы (totalGross - minTaxFree) если totalGross > minTaxFree
+        let taxableExcess = Math.max(0, totalGross - minTaxFree);
+        
+        // 6. Налог (20% от taxableExcess) и страховка (8% от taxableExcess)
+        let taxAmount = taxableExcess * (taxPercent / 100);
+        let insuranceAmount = taxableExcess * (insurancePercent / 100);
+        let totalDeductions = taxAmount + insuranceAmount;
+        
+        // 7. Итоговая сумма к выдаче = totalGross - налог - страховка + доп. корректировка
+        let netSalary = totalGross - taxAmount - insuranceAmount + extraAdjust;
+        
+        // Также рассчитаем минимальную сумму с которой налог вычитается (minTaxFree) и контрольная сумма по требованию: 700.53 - 128.46 = 572.07
+        let expectedCheck = totalGross - totalDeductions;
+        
+        // Формирование таблицы согласно обязательной форме (как в техническом задании)
+        let tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        
+        function addRow(description, formulaText, valueNum) {
+            let row = tbody.insertRow();
+            let cellDesc = row.insertCell(0);
+            let cellFormula = row.insertCell(1);
+            let cellResult = row.insertCell(2);
+            cellDesc.innerHTML = `<strong>${description}</strong>`;
+            cellFormula.innerHTML = formulaText;
+            cellResult.innerHTML = formatSomoni(valueNum);
+            cellResult.style.fontWeight = "bold";
+        }
+        
+        // Разница часов специальный вывод
+        let diffHoursFormatted = formatHoursDifference(diffHours);
+        let diffRow = tbody.insertRow();
+        diffRow.insertCell(0).innerHTML = "<strong>Разница часов (фактические - норма)</strong>";
+        diffRow.insertCell(1).innerHTML = `${actualHours}ч - ${baseHours}ч = ${diffHoursPositive.toFixed(2)}ч (в формате ${diffHoursFormatted})`;
+        diffRow.insertCell(2).innerHTML = diffHoursFormatted + " ч";
+        
+        addRow("48 часов овертайм (нормативные часы)", `${baseHours}ч × ${normalRate.toFixed(2)} сом.`, baseSalary);
+        addRow("Отработано мной в неделю (факт)", `${actualHours}ч, из них овертайм: ${overtimeHours.toFixed(2)}ч`, 0);
+        addRow("Сумма за базовые часы (по ставке)", `${hoursAtNormal}ч × ${normalRate.toFixed(2)} = ${baseSalary.toFixed(2)}`, baseSalary);
+        addRow("Сумма за овертайм (ставка повышенная)", `${overtimeHours.toFixed(2)}ч × ${overtimeRate.toFixed(2)} = ${overtimeSalary.toFixed(2)}`, overtimeSalary);
+        addRow("Общая начисленная сумма (грязными)", `${baseSalary.toFixed(2)} + ${overtimeSalary.toFixed(2)}`, totalGross);
+        
+        // Информация о минимальной необлагаемой сумме
+        let extraRow = tbody.insertRow();
+        extraRow.insertCell(0).innerHTML = "<strong>Минимальная сумма, с которой налог не вычитается</strong>";
+        extraRow.insertCell(1).innerHTML = `Порог = ${formatSomoni(minTaxFree)} (налог/страховка только на превышение)`;
+        extraRow.insertCell(2).innerHTML = formatSomoni(minTaxFree);
+        
+        addRow("Сумма превышения (облагаемая база)", `${totalGross.toFixed(2)} - ${minTaxFree.toFixed(2)} = ${Math.max(0,totalGross - minTaxFree).toFixed(2)}`, taxableExcess);
+        addRow(`Налог (${taxPercent}%)`, `${taxPercent}% от ${formatSomoni(taxableExcess)} = ${taxAmount.toFixed(2)}`, taxAmount);
+        addRow(`Страховой взнос (${insurancePercent}%)`, `${insurancePercent}% от ${formatSomoni(taxableExcess)} = ${insuranceAmount.toFixed(2)}`, insuranceAmount);
+        addRow("Сумма удержаний (налог+страховка)", `${taxAmount.toFixed(2)} + ${insuranceAmount.toFixed(2)}`, totalDeductions);
+        
+        // Проверка минимальной суммы
+        let minCheckRow = tbody.insertRow();
+        minCheckRow.insertCell(0).innerHTML = "<strong>Проверка: общая сумма - удержания</strong>";
+        minCheckRow.insertCell(1).innerHTML = `${totalGross.toFixed(2)} — ${totalDeductions.toFixed(2)} = ${(totalGross - totalDeductions).toFixed(2)}`;
+        minCheckRow.insertCell(2).innerHTML = formatSomoni(totalGross - totalDeductions);
+        
+        if(extraAdjust !== 0) {
+            addRow("Дополнительная корректировка (ручная)", `± ${extraAdjust.toFixed(2)}`, extraAdjust);
+        }
+        addRow("ИТОГО К ВЫПЛАТЕ (чистыми)", `Начислено ${formatSomoni(totalGross)} - удержания ${formatSomoni(totalDeductions)} + корректировка`, netSalary);
+        
+        // Финальный блок с результатами
+        let resultBlock = document.getElementById("finalResultBlock");
+        resultBlock.innerHTML = `
+            <div class="result-card" style="background:#d9e8f5;">
+                <div class="big-number">${formatSomoni(netSalary)}</div>
+                <div>💵 Чистая зарплата (к выдаче)</div>
+                <small>Налог ${taxPercent}% + Страховка ${insurancePercent}%</small>
+            </div>
+            <div class="result-card">
+                <div class="big-number">${formatSomoni(totalGross)}</div>
+                <div>📊 Начислено (брутто)</div>
+                <small>включая овертайм</small>
+            </div>
+            <div class="result-card">
+                <div>💰 Общая переработка: ${overtimeHours.toFixed(2)} ч</div>
+                <div>🕒 Разница: ${diffHoursFormatted} ч</div>
+                <div>💸 Удержано: ${formatSomoni(totalDeductions)}</div>
+            </div>
+        `;
+        
+        // Дополнительно: сохраняем в глобальные переменные для печати
+        window.lastCalculated = {
+            workerName: document.getElementById("workerName").value,
+            weekPeriod: document.getElementById("weekPeriod").value,
+            comment: document.getElementById("commentNote").value,
+            diffHoursFormatted,
+            baseSalary, overtimeSalary, totalGross, taxableExcess, taxAmount, insuranceAmount, totalDeductions, netSalary,
+            normalRate, overtimeRate, baseHours, actualHours, taxPercent, insurancePercent, minTaxFree
+        };
+    }
+    
+    // Функция печати подробного отчёта (с таблицей и данными рабочего)
+    function printReport() {
+        calculateSalary(); // предварительно пересчитаем, чтобы все данные были свежие
+        let worker = document.getElementById("workerName").value;
+        let period = document.getElementById("weekPeriod").value;
+        let comment = document.getElementById("commentNote").value;
+        let calc = window.lastCalculated;
+        if(!calc) {
+            alert("Сначала пересчитайте зарплату");
+            return;
+        }
+        
+        let printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+            <head><title>Расчёт зарплаты рабочего - Таджикистан</title>
+            <style>
+                body { font-family: 'Segoe UI', sans-serif; padding: 30px; max-width: 1100px; margin:0 auto; }
+                h2 { color:#1e3a5f; }
+                table { width:100%; border-collapse: collapse; margin:20px 0; }
+                th, td { border:1px solid #aaa; padding: 8px; text-align:left; }
+                th { background:#2c5a6e; color:white; }
+                .total { font-weight:800; background:#f9eec1; }
+                .header-info { margin-bottom:20px; background:#f0f0f0; padding:12px; border-radius:20px; }
+                .result-sum { font-size:1.4rem; font-weight:bold; margin-top:20px; }
+            </style>
+            </head>
+            <body>
+            <h2>🧾 РАСЧЁТНЫЙ ЛИСТ ЗА НЕДЕЛЮ</h2>
+            <div class="header-info">
+                <p><strong>Рабочий (ФИО):</strong> ${worker}</p>
+                <p><strong>Период:</strong> ${period}</p>
+                <p><strong>Примечание:</strong> ${comment}</p>
+                <p>✔ Базовая норма: ${calc.baseHours} ч, Фактически: ${calc.actualHours} ч, Разница: ${calc.diffHoursFormatted} ч</p>
+            </div>
+            <table>
+                <tr><th>Показатель</th><th>Расчёт</th><th>Сумма (сомони)</th></tr>
+                <tr><td>Обычные часы (в пределах нормы)</td><td>${Math.min(calc.actualHours, calc.baseHours)} ч × ${calc.normalRate.toFixed(2)}</td><td>${calc.baseSalary.toFixed(2)}</td></tr>
+                <tr><td>Овертайм часы (сверх нормы)</td><td>${Math.max(0, calc.actualHours - calc.baseHours).toFixed(2)} ч × ${calc.overtimeRate.toFixed(2)}</td><td>${calc.overtimeSalary.toFixed(2)}</td></tr>
+                <tr><td>Всего начислено (брутто)</td><td>${calc.baseSalary.toFixed(2)} + ${calc.overtimeSalary.toFixed(2)}</td><td><strong>${calc.totalGross.toFixed(2)}</strong></td></tr>
+                <tr><td>Необлагаемый минимум</td><td>${calc.minTaxFree.toFixed(2)} сомони</td><td>${calc.minTaxFree.toFixed(2)}</td></tr>
+                <tr><td>Облагаемая сумма (Превышение)</td><td>${calc.totalGross.toFixed(2)} - ${calc.minTaxFree.toFixed(2)} = ${calc.taxableExcess.toFixed(2)}</td><td>${calc.taxableExcess.toFixed(2)}</td></tr>
+                <tr><td>Налог (${calc.taxPercent}%)</td><td>${calc.taxPercent}% от ${calc.taxableExcess.toFixed(2)}</td><td>${calc.taxAmount.toFixed(2)}</td></tr>
+                <tr><td>Страховой взнос (${calc.insurancePercent}%)</td><td>${calc.insurancePercent}% от ${calc.taxableExcess.toFixed(2)}</td><td>${calc.insuranceAmount.toFixed(2)}</td></tr>
+                <tr><td>Всего удержаний</td><td>Налог + Страховка</td><td>${calc.totalDeductions.toFixed(2)}</td></tr>
+                <tr class="total"><td>ИТОГО К ВЫПЛАТЕ</td><td>${calc.totalGross.toFixed(2)} - ${calc.totalDeductions.toFixed(2)}</td><td>${calc.netSalary.toFixed(2)} сом.</td></tr>
+            </table>
+            <div class="result-sum">✅ Чистая зарплата: ${calc.netSalary.toFixed(2)} сомони</div>
+            <p>Дата расчёта: ${new Date().toLocaleString()}</p>
+            </body></html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+    
+    // Сброс к данным по ТЗ (55,30 / 48 / 12.21 и 15.26 / налог 20%, страховка 8%, min=241.73)
+    function resetToExample() {
+        document.getElementById("normalRate").value = "12.21";
+        document.getElementById("overtimeRate").value = "15.26";
+        document.getElementById("baseHours").value = "48";
+        document.getElementById("actualHours").value = "55.5";
+        document.getElementById("taxPercent").value = "20";
+        document.getElementById("insurancePercent").value = "8";
+        document.getElementById("minTaxFree").value = "241.73";
+        document.getElementById("extraAdjust").value = "0";
+        document.getElementById("workerName").value = "Рахимов С. М.";
+        document.getElementById("weekPeriod").value = "15-21 апреля 2026";
+        document.getElementById("commentNote").value = "Переработка сверх 48 часов";
+        calculateSalary();
+    }
+    
+    // Обновить данные рабочего просто вызывает пересчёт (для синхронизации)
+    function updateWorkerData() {
+        calculateSalary();
+        alert("Данные рабочего обновлены в расчёте");
+    }
+    
+    // Слушатели событий
+    document.getElementById("calcBtn").addEventListener("click", calculateSalary);
+    document.getElementById("resetDefaultBtn").addEventListener("click", resetToExample);
+    document.getElementById("printBtn").addEventListener("click", printReport);
+    document.getElementById("updateWorkerBtn").addEventListener("click", updateWorkerData);
+    
+    // Запуск при загрузке
+    resetToExample();
+</script>
+</body>
+</html>
